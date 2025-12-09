@@ -12,6 +12,7 @@ int main() {
 
   std::string command;
    if (!std::getline(std::cin, command)) break;
+   if(command == "exit") break;
   std::cout<<command<<": command not found" << std::endl;
   }
   
