@@ -38,7 +38,7 @@ int main() {
   //type built in
   if(cmd == "type"){
     if(BUILTINS.count(tokens[1])){
-      std::cout<< tokens[1] <<"is a shell builtin" <<std::endl;
+      std::cout<< tokens[1] <<" is a shell builtin" <<std::endl;
     }
     else{
       std::cout<< tokens[1] <<": not found" <<std::endl;
