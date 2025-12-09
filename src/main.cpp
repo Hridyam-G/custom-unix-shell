@@ -43,6 +43,7 @@ int main() {
     else{
       std::cout<< tokens[1] <<": not found" <<std::endl;
     }
+    continue;
   }
   
   // exit built-in
