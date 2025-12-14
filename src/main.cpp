@@ -1,66 +1,120 @@
 #include <iostream>
 #include <string>
 #include <vector>
-#include <sstream> 
+#include <sstream>
 #include <unordered_set>
+#include <unistd.h>
 
-std::vector <std::string> tokenize(const std::string &input){
-  std:: stringstream ss(input);
-  std:: string word;
+std::vector<std::string> tokenize(const std::string &input)
+{
+  std::stringstream ss(input);
+  std::string word;
   std::vector<std::string> tokens;
-  while(ss>>word){
+  while (ss >> word)
+  {
     tokens.push_back(word);
   }
   return tokens;
 }
 
-const std::unordered_set<std::string> BUILTINS ={
-  "echo",
-  "exit",
-  "type"
-};
-int main() {
+const std::unordered_set<std::string> BUILTINS = {
+    "echo",
+    "exit",
+    "type"};
+
+std::vector<std::string> split_path(const std::string &path)
+{
+  std::vector<std::string> dirs;
+  std::stringstream ss(path);
+  std::string dir;
+  while (std::getline(ss, dir, ':'))
+    dirs.push_back(dir);
+  return dirs;
+}
+
+bool is_exec(const std::string &file)
+{
+  return access(file.c_str(), X_OK) == 0;
+}
+
+std::string find_in_path(const string &cmd)
+{
+  if (cmd.find('/') != string::npos)
+  {
+    if (is_exec(cmd))
+      return cmd;
+    return "";
+  }
+
+  std::string path = getenc("PATH") ? getenv("PATH") : "",
+              auto dirs = split_path(path);
+
+  for (auto &dir : dirs)
+  {
+    string full = dir + "/" + cmd : if (is_exec(full)) return full;
+  }
+
+  return "";
+}
+
+int main()
+{
   // Flush after every std::cout / std:cerr
   std::cout << std::unitbuf;
   std::cerr << std::unitbuf;
 
+  const char *p = getenv("PATH");
+  std::string path = p ? p : "";
+
   // TODO: Uncomment the code below to pass the first stage
-  while(true){
+  while (true)
+  {
     std::cout << "$ ";
 
-  std::string command_line;
-  if (!std::getline(std::cin, command_line)) break;
+    std::string command_line;
+    if (!std::getline(std::cin, command_line))
+      break;
 
-  auto tokens =  tokenize(command_line);
-  if(tokens.empty()) continue;
-  std::string cmd = tokens[0];
+    auto tokens = tokenize(command_line);
+    if (tokens.empty())
+      continue;
+    std::string cmd = tokens[0];
 
-  //type built in
-  if(cmd == "type"){
-    if(BUILTINS.count(tokens[1])){
-      std::cout<< tokens[1] <<" is a shell builtin" <<std::endl;
+    // type built in
+    if (cmd == "type")
+    {
+      if (BUILTINS.count(tokens[1]))
+      {
+        std::cout << tokens[1] << " is a shell builtin" << std::endl;
+      }
+      string found = find_in_path(cmd);
+      else if (!found.empty())
+      {
+        cout << cmd << "is" << found << endl;
+      }
+      else
+      {
+        std::cout << tokens[1] << ": not found" << std::endl;
+      }
+      continue;
     }
-    else{
-      std::cout<< tokens[1] <<": not found" <<std::endl;
+
+    // exit built-in
+    if (cmd == "exit")
+      break;
+    // echo built-in
+    if (cmd == "echo")
+    {
+      for (size_t i = 1; i < tokens.size(); i++)
+      {
+        std::cout << tokens[i];
+        if (i + 1 < tokens.size())
+          std::cout << " ";
+      }
+      std::cout << std ::endl;
+      continue;
     }
-    continue;
-  }
-  
-  // exit built-in
-  if(cmd == "exit") break;
-  //echo built-in
-  if(cmd =="echo"){
-    for(size_t i =1;i<tokens.size();i++){
-      std::cout << tokens[i];
-      if(i + 1<tokens.size()) std::cout << " ";
-    }
-    std::cout << std ::endl;
-    continue;
-  }
 
-
-
-  std::cout<<cmd<<": command not found" << std::endl;
+    std::cout << cmd << ": command not found" << std::endl;
   }
-  
 }
