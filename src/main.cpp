@@ -37,7 +37,7 @@ bool is_exec(const std::string &file)
   return access(file.c_str(), X_OK) == 0;
 }
 
-std::string find_in_path(const string &cmd)
+std::string find_in_path(const std::string &cmd)
 {
   if (cmd.find('/') != string::npos)
   {
@@ -46,12 +46,13 @@ std::string find_in_path(const string &cmd)
     return "";
   }
 
-  std::string path = getenc("PATH") ? getenv("PATH") : "",
+  std::string path = getenv("PATH") ? getenv("PATH") : "";
               auto dirs = split_path(path);
 
   for (auto &dir : dirs)
   {
-    string full = dir + "/" + cmd : if (is_exec(full)) return full;
+    std::string full = dir + "/" + cmd ;
+     if (is_exec(full)) return full;
   }
 
   return "";
@@ -86,15 +87,16 @@ int main()
       if (BUILTINS.count(tokens[1]))
       {
         std::cout << tokens[1] << " is a shell builtin" << std::endl;
-      }
-      string found = find_in_path(cmd);
-      else if (!found.empty())
+      }else{
+        string found = find_in_path(cmd);
+      if (!found.empty())
       {
         cout << cmd << "is" << found << endl;
       }
       else
       {
         std::cout << tokens[1] << ": not found" << std::endl;
+      }
       }
       continue;
     }
