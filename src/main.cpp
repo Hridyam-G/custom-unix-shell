@@ -88,10 +88,10 @@ int main()
       {
         std::cout << tokens[1] << " is a shell builtin" << std::endl;
       }else{
-        string found = find_in_path(cmd);
+        string found = find_in_path(tokens[1]);
       if (!found.empty())
       {
-        cout << cmd << "is" << found << endl;
+        cout << tokens[1] << "is" << found << endl;
       }
       else
       {
