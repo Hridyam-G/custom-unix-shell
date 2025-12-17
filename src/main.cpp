@@ -81,8 +81,11 @@ void run_external(const vector<string>& tokens) {
         auto argv = make_argv(tokens);
         execvp(argv[0], argv.data());
 
-        // execvp only returns if it fails
+        if (errno == ENOENT) {
+        std::cerr << argv[0] << ": command not found\n";
+        } else {
         perror("execvp");
+        }
         exit(1);
     }
     else if (pid > 0) {
