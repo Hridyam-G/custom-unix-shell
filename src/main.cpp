@@ -150,15 +150,6 @@ int main() {
         }
 
         // ----(external)program execution -----
-        string target = tokens[1];
-        string found = find_in_path(target);
-        if(!found.empty()){
-
-        }
-
-        
-
-        // fallback
-        cout << cmd << ": command not found" << endl;
+        run_external(tokens);
     }
 }
