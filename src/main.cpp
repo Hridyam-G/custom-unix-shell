@@ -30,7 +30,8 @@ vector<string> tokenize(const string &input) {
 const unordered_set<string> BUILTINS = {
     "echo",
     "exit",
-    "type"
+    "type",
+    "pwd"
 };
 
 vector<string> split_path(const string &path) {
