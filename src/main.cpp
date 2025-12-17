@@ -129,7 +129,7 @@ int main() {
 
         //-----pwd builtin-----
         if (cmd == "pwd") {
-            return builtin_pwd();
+            builtin_pwd();
             continue;
         }
 
