@@ -97,6 +97,17 @@ void run_external(const vector<string>& tokens) {
     }
 }
 
+int builtin_pwd() {
+    char* cwd = getcwd(nullptr, 0); // malloc'd
+    if (cwd) {
+        std::cout << cwd << std::endl;
+        free(cwd);
+        return 0;
+    } else {
+        perror("pwd");
+        return 1;
+    }
+}
 
 int main() {
     cout << unitbuf;
@@ -114,6 +125,11 @@ int main() {
             continue;
 
         string cmd = tokens[0];
+
+        //-----pwd builtin-----
+        if (cmd == "pwd") {
+            return builtin_pwd();
+        }
 
         // ---- type builtin ----
         if (cmd == "type") {
