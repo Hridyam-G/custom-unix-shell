@@ -3,8 +3,17 @@
 #include <vector>
 #include <sstream>
 #include <unordered_set>
-#include <unistd.h>
 #include <cstdlib>
+
+#ifdef _WIN32
+    #include <io.h>
+    #define access _access
+    #define X_OK 0
+#else
+    #include <unistd.h>
+    #include <sys/types.h>
+    #include <sys/wait.h>
+#endif
 
 using namespace std;
 
@@ -54,6 +63,37 @@ string find_in_path(const string &cmd) {
 
     return "";
 }
+
+vector<char*> make_argv(const vector<string>& tokens){
+    vector<char*> argv;
+    for(const auto& t : tokens){
+        argv.push_back(const_cast<char*>(t.c_str()));
+    }
+    argv.push_back(nullptr);
+    return argv;
+}
+
+void run_external(const vector<string>& tokens) {
+    pid_t pid = fork();
+
+    if (pid == 0) {
+        // child
+        auto argv = make_argv(tokens);
+        execvp(argv[0], argv.data());
+
+        // execvp only returns if it fails
+        perror("execvp");
+        exit(1);
+    }
+    else if (pid > 0) {
+        // parent
+        waitpid(pid, nullptr, 0);
+    }
+    else {
+        perror("fork");
+    }
+}
+
 
 int main() {
     cout << unitbuf;
@@ -108,6 +148,15 @@ int main() {
             cout << endl;
             continue;
         }
+
+        // ----(external)program execution -----
+        string target = tokens[1];
+        string found = find_in_path(target);
+        if(!found.empty()){
+
+        }
+
+        
 
         // fallback
         cout << cmd << ": command not found" << endl;
