@@ -122,6 +122,7 @@ int builtin_cd(const vector<string>& tokens){
             perror("cd");
             return 1;
         }
+        return 0;
     }
 
     if (chdir(path.c_str()) != 0) {
