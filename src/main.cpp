@@ -14,6 +14,7 @@
     #include <sys/types.h>
     #include <sys/wait.h>
 #endif
+#include <cstring>
 
 using namespace std;
 
@@ -31,7 +32,8 @@ const unordered_set<string> BUILTINS = {
     "echo",
     "exit",
     "type",
-    "pwd"
+    "pwd",
+    "cd"
 };
 
 vector<string> split_path(const string &path) {
@@ -110,6 +112,19 @@ int builtin_pwd() {
     }
 }
 
+int builtin_cd(const vector<string>& tokens){
+
+    const string& path = tokens[1];
+
+    if (chdir(path.c_str()) != 0) {
+        std::cerr << "cd: " << path << ": " << strerror(errno) << std::endl;
+        return 1;
+    }
+
+    return 0;
+
+}
+
 int main() {
     cout << unitbuf;
     cerr << unitbuf;
@@ -130,6 +145,12 @@ int main() {
         //-----pwd builtin-----
         if (cmd == "pwd") {
             builtin_pwd();
+            continue;
+        }
+
+        //------cd builtin-----
+        if (cmd == "cd") {
+            builtin_cd(tokens);
             continue;
         }
 
