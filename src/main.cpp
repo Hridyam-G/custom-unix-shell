@@ -116,6 +116,14 @@ int builtin_cd(const vector<string>& tokens){
 
     const string& path = tokens[1];
 
+    if(path =="~"){
+        const char* home=getenv("HOME");
+        if (chdir(home) != 0) {
+            perror("cd");
+            return 1;
+        }
+    }
+
     if (chdir(path.c_str()) != 0) {
         std::cerr << "cd: " << path << ": " << strerror(errno) << std::endl;
         return 1;
